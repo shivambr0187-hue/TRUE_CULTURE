@@ -179,33 +179,6 @@
         box-shadow: 0 16px 30px rgba(242, 199, 125, 0.18);
       }
 
-      .mode-toggle {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        background: rgba(255,255,255,0.02);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 5px;
-        margin-bottom: 20px;
-      }
-
-      .mode-btn {
-        border: none;
-        background: transparent;
-        color: var(--muted);
-        border-radius: 10px;
-        padding: 10px 12px;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-
-      .mode-btn.active {
-        background: rgba(242, 199, 125, 0.12);
-        color: var(--gold-soft);
-      }
-
       .login-card h2 {
         margin: 0;
         text-align: center;
@@ -223,12 +196,6 @@
       form {
         display: grid;
         gap: 18px;
-      }
-
-      .field-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
       }
 
       label {
@@ -336,10 +303,6 @@
         .brand-panel {
           padding: 28px 20px;
         }
-
-        .field-row {
-          grid-template-columns: 1fr;
-        }
       }
     </style>
   </head>
@@ -369,11 +332,6 @@
             <div class="mini-logo">TC</div>
           </div>
 
-          <div class="mode-toggle" aria-label="Authentication mode switch">
-            <button class="mode-btn active" type="button" data-mode="login">Login</button>
-            <button class="mode-btn" type="button" data-mode="signup">Sign Up</button>
-          </div>
-
           <form id="loginForm" novalidate>
             <h2>Admin Login</h2>
             <p class="subtitle">Sign in to continue to your dashboard</p>
@@ -400,40 +358,6 @@
             <button class="primary-btn" type="submit">Login</button>
           </form>
 
-          <form id="signupForm" novalidate style="display:none;">
-            <h2>Create Account</h2>
-            <p class="subtitle">Sign up to manage enquiries and bookings</p>
-
-            <div class="field-row">
-              <label>
-                Full name
-                <input type="text" name="name" placeholder="John Doe" required />
-              </label>
-              <label>
-                Phone
-                <input type="tel" name="phone" placeholder="9876543210" required />
-              </label>
-            </div>
-
-            <label>
-              Email address
-              <input type="email" name="email" placeholder="you@example.com" required />
-            </label>
-
-            <label>
-              Password
-              <input type="password" name="password" placeholder="Create a strong password" required />
-            </label>
-
-            <label>
-              Confirm password
-              <input type="password" name="confirmPassword" placeholder="Re-enter password" required />
-            </label>
-
-            <div id="signupStatus" class="status-message" aria-live="polite"></div>
-            <button class="primary-btn" type="submit">Create Account</button>
-          </form>
-
           <div class="footer-note">
             Need assistance? <a href="mailto:admin@trueculture.com">Contact support</a>
           </div>
@@ -451,10 +375,7 @@
       ];
 
       const loginForm = document.getElementById('loginForm');
-      const signupForm = document.getElementById('signupForm');
       const loginStatus = document.getElementById('loginStatus');
-      const signupStatus = document.getElementById('signupStatus');
-      const modeButtons = document.querySelectorAll('.mode-btn');
 
       function getAccounts() {
         const saved = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || 'null');
@@ -464,24 +385,6 @@
         }
         return saved;
       }
-
-      function setActiveMode(mode) {
-        const isLogin = mode === 'login';
-        loginForm.style.display = isLogin ? 'grid' : 'none';
-        signupForm.style.display = isLogin ? 'none' : 'grid';
-        modeButtons.forEach((button) => {
-          const active = button.dataset.mode === mode;
-          button.classList.toggle('active', active);
-        });
-      }
-
-      modeButtons.forEach((button) => {
-        button.addEventListener('click', () => {
-          setActiveMode(button.dataset.mode);
-          loginStatus.textContent = '';
-          signupStatus.textContent = '';
-        });
-      });
 
       loginForm.addEventListener('submit', function (event) {
         event.preventDefault();
@@ -508,51 +411,6 @@
         localStorage.setItem(USER_KEY, match.name || 'Admin');
         loginStatus.textContent = 'Login successful. Redirecting...';
         loginStatus.classList.add('success');
-        setTimeout(() => {
-          window.location.href = '/admin/index.html';
-        }, 600);
-      });
-
-      signupForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-
-        const name = signupForm.name.value.trim();
-        const phone = signupForm.phone.value.trim();
-        const email = signupForm.email.value.trim();
-        const password = signupForm.password.value.trim();
-        const confirmPassword = signupForm.confirmPassword.value.trim();
-
-        if (!name || !phone || !email || !password || !confirmPassword) {
-          signupStatus.textContent = 'Please fill in all fields.';
-          return;
-        }
-
-        if (password.length < 6) {
-          signupStatus.textContent = 'Password must be at least 6 characters long.';
-          return;
-        }
-
-        if (password !== confirmPassword) {
-          signupStatus.textContent = 'Passwords do not match.';
-          return;
-        }
-
-        const accounts = getAccounts();
-        const exists = accounts.some((account) => account.email.toLowerCase() === email.toLowerCase());
-
-        if (exists) {
-          signupStatus.textContent = 'An account with this email already exists.';
-          return;
-        }
-
-        const newAccount = { name, phone, email, password };
-        accounts.push(newAccount);
-        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-        localStorage.setItem(AUTH_KEY, 'true');
-        localStorage.setItem(USER_KEY, name);
-
-        signupStatus.textContent = 'Account created successfully. Redirecting...';
-        signupStatus.classList.add('success');
         setTimeout(() => {
           window.location.href = '/admin/index.html';
         }, 600);
